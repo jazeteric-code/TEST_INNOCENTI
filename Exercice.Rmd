@@ -1,0 +1,82 @@
+---
+title: "Exercice"
+output: word_document
+date: "2026-02-03"
+---
+
+
+# Load required packages
+
+
+
+```{r, echo=FALSE}
+library(sf)        # for shapefiles
+library(readxl)    # for Excel files
+library(ggplot2)   # for mapping
+library(dplyr)     # for data manipulation
+library(viridis)
+```
+
+
+# 1. Read the shapefile
+
+```{r, echo=FALSE}
+mwi <- st_read("D:/Data/MWISHP/mwi_admin1.shp")
+```
+
+# 2. Read the Excel file
+# Assume the sheet is named "Sheet1" and contains columns: region, outofschool, poverty
+
+```{r, echo=FALSE}
+education <- read_excel("D:/Data/education.xlsx", sheet = "Feuil1")
+```
+
+# 3. Join the Excel data to the shapefile
+# Make sure both have a common key, e.g. "region"
+
+```{r, echo=FALSE}
+mwi_data <- mwi %>%
+  left_join(education, by = "adm1_name") %>%
+  mutate(
+    poverty  = as.numeric(poverty),
+    oosprim = as.numeric(oosprim))
+```
+
+# 4. Create the thematic map
+
+```{r, echo=FALSE, fig.width=15, fig.height=25, dpi=480}
+centroids <- st_centroid(mwi_data)
+coords <- st_coordinates(centroids)
+
+centroids_df <- cbind(
+  st_drop_geometry(centroids),
+  coords
+)
+
+ggplot() +
+  geom_sf(data = mwi_data, aes(fill = poverty), color = "green") +
+  geom_sf_text(
+    data = mwi_data,
+    aes(label = adm1_name),
+    size = 20,
+    color = "black",
+  nudge_y = 0.15
+  ) +
+  geom_point(
+    data = centroids_df,
+    aes(x = X, y = Y, size = oosprim),
+    shape = 21, fill = "red", color = "green"
+  ) +
+  scale_fill_viridis_c(option = "blue") +
+  scale_size_continuous(range = c(15, 30)) +
+  theme(
+  legend.key.size = unit(2, "cm"),
+  text = element_text(size = 18),
+  legend.text = element_text(size = 16),
+  legend.title = element_text(size = 20)
+  )
+```
+`
+
+
+

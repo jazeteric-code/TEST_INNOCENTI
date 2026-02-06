@@ -1,0 +1,342 @@
+---
+title: "Stat_Mwi"
+output: word_document
+date: "2026-02-03"
+---
+
+#Library to use in this work#
+
+
+```{r, echo=FALSE}
+library(prettyR)
+library(foreign)
+library(ggplot2)
+library(reshape)
+library(RM.weights)
+library(tidyverse)
+library(dplyr)
+library(gridGraphics)
+library(haven)
+library(survey)
+library(tidyr)
+library(writexl)
+```
+
+## open files
+
+```{r, echo=FALSE}
+datahhdis<-read_sav("D:/Data/MWI_MICS6_SPSS/hh.sav") %>% select(HH1,DISTRICT)
+datahl<-read_sav("D:/Data/MWI_MICS6_SPSS/hl.sav") %>% mutate(total=1)
+datahl<-merge(datahl, datahhdis, by.x=c("HH1"),by.y=c("HH1")) #Merging with first file data#
+attr(datahl$HH7, "labels")
+datahl$HH7 <- as_factor(datahl$HH7)
+datahl$HH6 <- as_factor(datahl$HH6)
+datahl$melevel <- as_factor(datahl$melevel)
+datahl$windex5 <- as_factor(datahl$windex5)
+datahl$HL4 <- as_factor(datahl$HL4)
+datahl$DISTRICT <- as_factor(datahl$DISTRICT)
+```
+
+
+## select primary age, lower secondary age and upper secondary age
+
+```{r, echo=FALSE}
+datahlprim <- datahl %>% filter(schage>=16 & schage <=18)
+datahllsec <- datahl %>% filter(schage>=18 & schage <=20)
+datahlusec <- datahl %>% filter(schage>=20 & schage <=22)
+```
+
+
+## Completion creation
+
+```{r, echo=FALSE}
+datahlprim <- datahlprim %>% mutate(completion = if_else(((ED5A>1 & ED5A<8) | (ED5A==1 & ED5B==8 & ED6==1)), 100, 0))
+datahlprim <- datahlprim %>% mutate(completion = if_else(ED4 == 2, 0, completion))
+datahllsec <- datahllsec %>% mutate(completion = if_else(((ED5A>2 & ED5A<8) | (ED5A==2 & ED5B==2 & ED6==1)), 100, 0))
+datahllsec <- datahllsec %>% mutate(completion = if_else(ED4 == 2, 0, completion))
+datahlusec <- datahlusec %>% mutate(completion = if_else(((ED5A>3 & ED5A<8) | (ED5A==3 & ED5B>=4 & ED6==1)), 100, 0))
+datahlusec <- datahlusec %>% mutate(completion = if_else(ED4 == 2, 0, completion))
+```
+
+## sampling design
+
+```{r, echo=FALSE}
+
+datahlprimw <- svydesign(
+  ids = ~PSU,            # unité primaire
+  strata = ~stratum,     # strates
+  weights = ~hhweight,   # poids
+  data = datahlprim,
+  nest = TRUE
+)
+datahllsecw <- svydesign(
+  ids = ~PSU,            # unité primaire
+  strata = ~stratum,     # strates
+  weights = ~hhweight,   # poids
+  data = datahllsec,
+  nest = TRUE
+)
+datahlusecw <- svydesign(
+  ids = ~PSU,            # unité primaire
+  strata = ~stratum,     # strates
+  weights = ~hhweight,   # poids
+  data = datahlusec,
+  nest = TRUE
+)
+```
+
+## Completion Primary school
+
+```{r, echo=FALSE}
+complprimreg <- svyby(
+  ~completion,
+  ~HH7,
+  datahlprimw,
+  svymean,
+  na.rm = TRUE)
+complprimreg
+```
+
+
+```{r, echo=FALSE}
+complprimdis <- svyby(
+  ~completion,
+  ~DISTRICT,
+  datahlprimw,
+  svymean,
+  na.rm = TRUE
+)
+complprimdis
+```
+
+
+```{r, echo=FALSE}
+complprimdis1 <- svyby(
+  ~completion,
+  ~DISTRICT + HL4,
+  datahlprimw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complprimreg1 <- svyby(
+  ~completion,
+  ~HH7 + HL4,
+  datahlprimw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complprimtot <- svyby(
+  ~completion,
+  ~total,
+  datahlprimw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complprimtot1 <- svyby(
+  ~completion,
+  ~total + HL4,
+  datahlprimw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complprimtot
+complprimtot1
+complprimreg
+complprimreg1
+complprimdis
+complprimdis1
+write_xlsx(complprimtot, "complprimtot.xlsx")
+write_xlsx(complprimtot1, "complprimtot1.xlsx")
+write_xlsx(complprimreg, "complprimreg.xlsx")
+write_xlsx(complprimreg1, "complprimreg1.xlsx")
+write_xlsx(complprimdis, "complprimdis.xlsx")
+write_xlsx(complprimdis1, "complprimdis1.xlsx")
+```
+
+
+## Completion lower secondary school
+
+```{r, echo=FALSE}
+compllsecreg <- svyby(
+  ~completion,
+  ~HH7,
+  datahllsecw,
+  svymean,
+  na.rm = TRUE)
+compllsecreg
+```
+
+
+```{r, echo=FALSE}
+compllsecdis <- svyby(
+  ~completion,
+  ~DISTRICT,
+  datahllsecw,
+  svymean,
+  na.rm = TRUE
+)
+compllsecdis
+```
+
+
+```{r, echo=FALSE}
+compllsecdis1 <- svyby(
+  ~completion,
+  ~DISTRICT + HL4,
+  datahllsecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+compllsecreg1 <- svyby(
+  ~completion,
+  ~HH7 + HL4,
+  datahllsecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+compllsectot <- svyby(
+  ~completion,
+  ~total,
+  datahllsecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+compllsectot1 <- svyby(
+  ~completion,
+  ~total + HL4,
+  datahllsecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+compllsectot
+compllsectot1
+compllsecreg
+compllsecreg1
+compllsecdis
+compllsecdis1
+write_xlsx(compllsectot, "compllsectot.xlsx")
+write_xlsx(compllsectot1, "compllsectot1.xlsx")
+write_xlsx(compllsecreg, "compllsecreg.xlsx")
+write_xlsx(compllsecreg1, "compllsecreg1.xlsx")
+write_xlsx(compllsecdis, "compllsecdis.xlsx")
+write_xlsx(compllsecdis1, "compllsecdis1.xlsx")
+```
+
+
+## Completion upper secondary school
+
+```{r, echo=FALSE}
+complusecreg <- svyby(
+  ~completion,
+  ~HH7,
+  datahlusecw,
+  svymean,
+  na.rm = TRUE)
+complusecreg
+```
+
+
+```{r, echo=FALSE}
+complusecdis <- svyby(
+  ~completion,
+  ~DISTRICT,
+  datahlusecw,
+  svymean,
+  na.rm = TRUE
+)
+complusecdis
+```
+
+
+```{r, echo=FALSE}
+complusecdis1 <- svyby(
+  ~completion,
+  ~DISTRICT + HL4,
+  datahlusecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complusecreg1 <- svyby(
+  ~completion,
+  ~HH7 + HL4,
+  datahlusecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complusectot <- svyby(
+  ~completion,
+  ~total,
+  datahlusecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complusectot1 <- svyby(
+  ~completion,
+  ~total + HL4,
+  datahlusecw,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+complusectot
+complusectot1
+complusecreg
+complusecreg1
+complusecdis
+complusecdis1
+write_xlsx(complusectot, "complusectot.xlsx")
+write_xlsx(complusectot1, "complusectot1.xlsx")
+write_xlsx(complusecreg, "complusecreg.xlsx")
+write_xlsx(complusecreg1, "complusecreg1.xlsx")
+write_xlsx(complusecdis, "complusecdis.xlsx")
+write_xlsx(complusecdis1, "complusecdis1.xlsx")
+```
+
+

@@ -1,0 +1,201 @@
+---
+title: "ChildMarriage"
+output: word_document
+date: "2026-02-05"
+---
+
+#Library to use in this work#
+
+
+```{r, echo=FALSE}
+library(prettyR)
+library(foreign)
+library(ggplot2)
+library(reshape)
+library(RM.weights)
+library(tidyverse)
+library(dplyr)
+library(gridGraphics)
+library(haven)
+library(survey)
+library(tidyr)
+library(writexl)
+```
+
+## open files
+
+```{r, echo=FALSE}
+datahhdis<-read_sav("D:/Data/MWI_MICS6_SPSS/hh.sav") %>% select(HH1,DISTRICT)
+datawm<-read_sav("D:/Data/MWI_MICS6_SPSS/wm.sav") %>% mutate(total=1)
+datawm<-merge(datawm, datahhdis, by.x=c("HH1"),by.y=c("HH1")) #Merging with first file data#
+attr(datawm$HH7, "labels")
+datawm$HH7 <- as_factor(datawm$HH7)
+datawm$HH6 <- as_factor(datawm$HH6)
+datawm$welevel <- as_factor(datawm$welevel)
+datawmwindex5 <- as_factor(datawm$windex5)
+datawm$DISTRICT <- as_factor(datawm$DISTRICT)
+```
+
+
+```{r, echo=FALSE}
+datawm2024 <- datawm %>% filter(WM17 == 1 & WB4>=20 & WB4<=24)
+datawm1519 <- datawm %>% filter(WM17 == 1 & WB4>=15 & WB4<=19)
+```
+
+## Child marraige creation
+
+```{r, echo=FALSE}
+datawm2024 <- datawm2024 %>% mutate(married18 = if_else(WAGEM < 18, 100, 0))
+datawm2024 <- datawm2024 %>% mutate(married18 = if_else(MSTATUS <= 2, married18, 0))
+datawm2024 <- datawm2024 %>% mutate(married15 = if_else(WAGEM < 15, 100, 0))
+datawm2024 <- datawm2024 %>% mutate(married15 = if_else(MSTATUS <= 2, married15, 0))
+datawm1519 <- datawm1519 %>% mutate(married15a = 0)
+datawm1519 <- datawm1519 %>% mutate(married15a = if_else(MSTATUS == 1, 100, married15a))
+```
+
+
+## sampling design
+
+```{r, echo=FALSE}
+datawm2024w <- svydesign(
+  ids = ~1,            # unité primaire
+  strata = ~stratum,     # strates
+  weights = ~wmweight,   # poids
+  data = datawm2024,
+  nest = TRUE)
+```
+
+
+```{r, echo=FALSE}
+datawm1519w <- svydesign(
+  ids = ~1,            # unité primaire
+  strata = ~stratum,     # strates
+  weights = ~wmweight,   # poids
+  data = datawm1519,
+  nest = TRUE)
+```
+
+
+```{r, echo=FALSE}
+married18reg <- svyby(
+  ~married18,
+  ~HH7,
+  datawm2024w,
+  svymean,
+  na.rm = TRUE)
+```
+
+
+```{r, echo=FALSE}
+married18dis <- svyby(
+  ~married18,
+  ~DISTRICT,
+  datawm2024w,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+married18tot <- svyby(
+  ~married18,
+  ~total,
+  datawm2024w,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+married18tot
+married18reg
+married18dis
+write_xlsx(married18tot, "married18tot.xlsx")
+write_xlsx(married18reg, "married18reg.xlsx")
+write_xlsx(married18dis, "married18dis.xlsx")
+```
+
+##20-24 years married beore 15
+
+```{r, echo=FALSE}
+married15reg <- svyby(
+  ~married15,
+  ~HH7,
+  datawm2024w,
+  svymean,
+  na.rm = TRUE)
+```
+
+```{r, echo=FALSE}
+married15dis <- svyby(
+  ~married15,
+  ~DISTRICT,
+  datawm2024w,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+```{r, echo=FALSE}
+married15tot <- svyby(
+  ~married15,
+  ~total,
+  datawm2024w,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+```{r, echo=FALSE}
+married15tot
+married15reg
+married15dis
+write_xlsx(married15tot, "married15tot.xlsx")
+write_xlsx(married15reg, "married15reg.xlsx")
+write_xlsx(married15dis, "married15dis.xlsx")
+```
+
+##15-19 ans currently married
+
+```{r, echo=FALSE}
+married15areg <- svyby(
+  ~married15a,
+  ~HH7,
+  datawm1519w,
+  svymean,
+  na.rm = TRUE)
+```
+
+```{r, echo=FALSE}
+married15adis <- svyby(
+  ~married15a,
+  ~DISTRICT,
+  datawm1519w,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+```{r, echo=FALSE}
+married15atot <- svyby(
+  ~married15a,
+  ~total,
+  datawm1519w,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+```{r, echo=FALSE}
+married15atot
+married15areg
+married15adis
+write_xlsx(married15atot, "married15atot.xlsx")
+write_xlsx(married15areg, "married15areg.xlsx")
+write_xlsx(married15adis, "married15adis.xlsx")
+```
+
+
+

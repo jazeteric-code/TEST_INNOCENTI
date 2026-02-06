@@ -1,0 +1,24 @@
+---
+title: "Git reposit"
+output: html_document
+date: "2026-02-06"
+---
+
+
+```{r cars}
+library(usethis)
+library(gitcreds)
+setwd("D:/Data")
+```
+
+
+```{r pressure, echo=FALSE}
+system("git init")
+system('git add exercice.Rmd OutOfSchool.Rmd Completion.Rmd ChildMarriage.Rmd Bubbleplot.Rmd mapprimporverty.Rmd mapmarried18.Rmd maplsecpoverty.Rmd')
+system('git commit -m "Ajout des fichiers Rmd"')
+system("git remote add origin https://github.com/jazeteric-code/TEST_INNOCENTI")
+system("git branch -M main")
+system("git push -u origin main")
+system("git remote get-url origin")
+```
+

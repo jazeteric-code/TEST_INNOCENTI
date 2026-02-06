@@ -1,0 +1,114 @@
+---
+title: "Bubble plot Poverty Child Marriage primary completion"
+output: word_document
+date: "2026-02-05"
+---
+
+
+# Load required packages
+
+
+```{r, echo=FALSE}
+library(readxl)    # for Excel files
+library(ggplot2)   # for mapping
+library(dplyr)     # for data manipulation
+```
+
+
+# 2. Read the Excel file
+# Assume the sheet is named "Sheet1" and contains columns: region, outofschool, poverty
+
+```{r, echo=FALSE}
+education <- read_excel("D:/Data/education.xlsx", sheet = "Feuil2")
+```
+
+
+```{r, fig.width=20, fig.height=18, dpi=300}
+education$complprim <- as.numeric(as.character(education$complprim))
+education$married18 <- as.numeric(as.character(education$married18))
+education$poverty <- as.numeric(as.character(education$poverty))
+
+ggplot(education, aes(
+  x = married18,
+  y = poverty,
+  size = complprim
+)) +
+  geom_point(alpha = 1.0, shape = 21, fill = "orange", color = "black") +
+  geom_text(aes(label = DISTRICT), size = 8, vjust = -0.5, color = "black") + # labels au-dessus
+  scale_size_continuous(range = c(5, 30)) +
+   scale_x_continuous(
+    breaks = seq(0, 100, by = 10),  # graduation tous les 5
+    limits = c(0, 80)
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 100, by = 10),  # graduation tous les 5
+    limits = c(0, 80)
+  ) +
+guides(size = guide_legend(
+    title = "Completion rate of primary school",
+    title.position = "top",
+    label.position = "right",
+    keywidth = 0.5,
+    keyheight = 0.5
+  )) +
+  theme_minimal(base_size = 25) +
+  theme(
+    axis.title = element_text(size = 25, face = "bold"),  # axes plus gros
+    axis.text  = element_text(size = 25),                # ticks plus lisibles
+    legend.title = element_text(size = 25),
+    legend.text  = element_text(size = 25)
+  ) +
+labs(
+  title = "Chart1: Marriage before 18, Poverty rate and Primary School Completion",
+      x = "Married before 18 years (%)",
+      y = "poverty rate (%)",
+    size = "Completion rate of primary school (%)"
+  )  
+```
+
+
+
+
+```{r, fig.width=20, fig.height=18, dpi=300}
+education$complprim <- as.numeric(as.character(education$complprim))
+education$married18 <- as.numeric(as.character(education$married18))
+education$ulpoverty <- as.numeric(as.character(education$ulpoverty))
+
+ggplot(education, aes(
+  x = married18,
+  y = ulpoverty,
+  size = complprim
+)) +
+  geom_point(alpha = 1.0, shape = 21, fill = "orange", color = "black") +
+  geom_text(aes(label = DISTRICT), size = 8, vjust = -0.5, color = "black") + # labels au-dessus
+  scale_size_continuous(range = c(5, 30)) +
+   scale_x_continuous(
+    breaks = seq(0, 100, by = 10),  # graduation tous les 5
+    limits = c(0, 60)
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 100, by = 10),  # graduation tous les 5
+    limits = c(0, 60)
+  ) +
+guides(size = guide_legend(
+    title = "Completion rate of primary school",
+    title.position = "top",
+    label.position = "right",
+    keywidth = 0.5,
+    keyheight = 0.5
+  )) +
+  theme_minimal(base_size = 25) +
+  theme(
+    axis.title = element_text(size = 25, face = "bold"),  # axes plus gros
+    axis.text  = element_text(size = 25),                # ticks plus lisibles
+    legend.title = element_text(size = 25),
+    legend.text  = element_text(size = 25)
+  ) +
+labs(
+  title = "Chart2: Marriage before 18, Ultra Poverty and Primary School Completion",
+      x = "Married before 18 years (%)",
+      y = "ultra poverty rate (%)",
+    size = "Completion rate of primary school (%)"
+  )  
+```
+
